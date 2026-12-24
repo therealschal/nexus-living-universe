@@ -247,6 +247,7 @@ let lastPointer = { x: 0, y: 0 };
 let toastUntil = 0;
 let hasVisitedBeacon = false;
 let hasVisitedServices = false;
+let hasVisitedTransitDesk = false;
 let activeGamepadIndex = null;
 let previousGamepadButtons = [];
 

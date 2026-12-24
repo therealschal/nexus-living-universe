@@ -140,7 +140,45 @@ box(0.08, 0.48, 0.08, serviceGlow, 18.35, 1.28, 18);
 const serviceLight = new THREE.PointLight(0x43cfff, 5, 10, 2);
 serviceLight.position.set(18.9, 2.2, 18);
 scene.add(serviceLight);
-\n// A small public plaza and an interactable city information beacon.
+
+// A connected annex gives the services building a second walk-in room.
+const annexFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(9, 0.22, 9),
+  new THREE.MeshStandardMaterial({ color: 0x20384c, roughness: 0.9 })
+);
+annexFloor.position.set(27.5, 0.02, 18);
+scene.add(annexFloor);
+
+// Split the east lobby wall to create a clear doorway into the annex.
+// (The original full east wall is replaced by these two wall segments.)
+box(wallThickness, wallHeight, 3.0, serviceWall, 22.5, wallY, 15.0);
+box(wallThickness, wallHeight, 3.0, serviceWall, 22.5, wallY, 21.0);
+colliders.push(
+  { x: 22.5, z: 15.0, halfW: 0.48, halfD: 1.65 },
+  { x: 22.5, z: 21.0, halfW: 0.48, halfD: 1.65 }
+);
+box(0.18, 3.0, 0.18, serviceTrim, 22.5, 1.5, 16.4);
+box(0.18, 3.0, 0.18, serviceTrim, 22.5, 1.5, 19.6);
+box(0.18, 0.18, 3.2, serviceGlow, 22.5, 3.05, 18);
+
+// Annex outer walls and collision boundaries.
+box(9, wallHeight, wallThickness, serviceWall, 27.5, wallY, 13.5);
+box(9, wallHeight, wallThickness, serviceWall, 27.5, wallY, 22.5);
+box(wallThickness, wallHeight, 9, serviceWall, 32.0, wallY, 18);
+colliders.push(
+  { x: 27.5, z: 13.5, halfW: 4.55, halfD: 0.48 },
+  { x: 27.5, z: 22.5, halfW: 4.55, halfD: 0.48 },
+  { x: 32.0, z: 18, halfW: 0.48, halfD: 4.55 }
+);
+
+// Transit desk: a second point of interest in the connected annex.
+box(1.9, 0.85, 0.85, serviceTrim, 29.2, 0.53, 18);
+box(1.55, 0.08, 0.62, serviceGlow, 29.2, 1.0, 18);
+const transitLight = new THREE.PointLight(0x43cfff, 4, 8, 2);
+transitLight.position.set(29.2, 2.1, 18);
+scene.add(transitLight);
+
+// A small public plaza and an interactable city information beacon.
 const plaza = new THREE.Mesh(
   new THREE.CylinderGeometry(4.2, 4.2, 0.22, 20),
   new THREE.MeshStandardMaterial({ color: 0x2a526c, emissive: 0x092234 })
@@ -274,6 +312,15 @@ function interact() {
     objectiveText.textContent = "City Services visited";
     statusText.textContent = "Reception console accessed";
     showToast("Welcome to NEXUS City Services.");
+    return;
+  }
+
+  const transitDistance = Math.hypot(player.position.x - 29.2, player.position.z - 18);
+  if (transitDistance < 3.2) {
+    hasVisitedTransitDesk = true;
+    objectiveText.textContent = "Transit desk visited";
+    statusText.textContent = "Transit information accessed";
+    showToast("Transit Office: routes and city connections will appear here.");
     return;
   }
 

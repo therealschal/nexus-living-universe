@@ -41,15 +41,15 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Drag with the mouse on the game view: look around.
 
 ### Game controller
-Connect a controller before or during play. The standard Xbox / PlayStation layout is supported:
+**Xbox is the primary controller target.** Connect an Xbox controller before or during play:
 - Left stick: move.
 - Right stick: look around.
-- A / Cross: jump.
-- X / Square: interact with the blue beacon.
-- Y / Triangle: switch first-person / third-person camera.
-- LB / L1: sprint.
+- A: jump.
+- X: interact with the blue beacon.
+- Y: switch first-person / third-person camera.
+- LB: sprint.
 
-The controller is detected automatically while the game is running. Button prompts may vary on third-party controllers.
+PlayStation controllers use the same button positions as a compatibility mapping (Cross, Square, Triangle, L1). They are secondary test devices, not a separate control layout. The controller is detected automatically while the game is running. Button prompts may vary on third-party controllers.
 
 ## Confirmed direction
 

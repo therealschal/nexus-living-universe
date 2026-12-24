@@ -86,7 +86,7 @@ function addBuilding(x, z, width, depth, height, index) {
 let buildingIndex = 0;
 for (let gx = -6; gx <= 6; gx++) {
   for (let gz = -6; gz <= 6; gz++) {
-    if ((Math.abs(gx) <= 1 || Math.abs(gz) <= 1) || (gx === 2 && gz === 2)) continue;
+    if ((Math.abs(gx) <= 1 || Math.abs(gz) <= 1) || ((gx === 2 || gx === 3) && gz === 2)) continue;
     const seed = Math.abs(gx * 19 + gz * 13);
     const height = 8 + (seed % 7) * 2.4;
     const width = 4.1 + (seed % 3) * 0.35;
@@ -116,7 +116,7 @@ box(wallThickness, wallHeight, 2.4, serviceWall, 13.5, wallY, 15.0);
 box(wallThickness, wallHeight, 2.4, serviceWall, 13.5, wallY, 21.0);
 box(9, wallHeight, wallThickness, serviceWall, 18, wallY, 13.5);
 box(9, wallHeight, wallThickness, serviceWall, 18, wallY, 22.5);
-box(wallThickness, wallHeight, 9, serviceWall, 22.5, wallY, 18);
+// East wall is split below to connect the lobby to the annex.
 
 // Wall collision is segmented around the open doorway.
 colliders.push(
@@ -124,7 +124,6 @@ colliders.push(
   { x: 13.5, z: 21.0, halfW: 0.48, halfD: 1.35 },
   { x: 18, z: 13.5, halfW: 4.55, halfD: 0.48 },
   { x: 18, z: 22.5, halfW: 4.55, halfD: 0.48 },
-  { x: 22.5, z: 18, halfW: 0.48, halfD: 4.55 }
 );
 
 // Entrance frame and a small illuminated sign.
@@ -246,7 +245,8 @@ let joyVector = { x: 0, y: 0 };
 let draggingPointer = null;
 let lastPointer = { x: 0, y: 0 };
 let toastUntil = 0;
-let hasVisitedBeacon = false;\nlet hasVisitedServices = false;
+let hasVisitedBeacon = false;
+let hasVisitedServices = false;
 let activeGamepadIndex = null;
 let previousGamepadButtons = [];
 

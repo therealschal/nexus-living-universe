@@ -1,109 +1,85 @@
 # NEXUS: Living Universe
 
-A browser-based sci-fi living-universe game. The long-term goal is one connected simulation spanning Earth, the Moon, Mars, stations, settlements, ships, NPC life, and an evolving economy.
+A browser-based sci-fi living-universe game. The long-term goal is a connected simulation spanning Earth, the Moon, Mars, stations, settlements, ships, NPC life, and an evolving economy.
 
-> **Project status:** Early prototype. This repository is being built in small, testable milestones. Features are not considered complete until they are implemented and verified in a browser.
+> **Current status:** Early playable prototype under active development. This is not a finished game. Features are only marked complete after browser testing.
 
-## Core direction
+## Play in a browser
 
-- **Browser-first:** Runs in a modern browser without a native install.
-- **Touch-first capable:** Virtual movement joystick, touch action buttons, and adjustable mobile-friendly layout are core requirements from the beginning.
-- **Keyboard and mouse:** Desktop controls are supported alongside touch controls.
-- **Switchable camera:** First-person and third-person perspectives.
-- **One connected universe:** Earth, Moon, Mars, stations, cities, and settlements belong to the same universe. Streaming/loading boundaries may be used for performance, but should not feel like unrelated game instances.
-- **Singleplayer and multiplayer:** Singleplayer is the first implementation target. Multiplayer is a later milestone and requires a server-side authority layer.
-- **Performance-aware:** Must be usable on lower-powered devices, including school iPads. Start with compact geometry, limited draw calls, distance-based detail, and scalable graphics settings.
+The repository is configured for GitHub Pages deployment through GitHub Actions. After enabling Pages with **GitHub Actions** as the build source in the repository settings, every push to `main` triggers a deployment.
 
-## Confirmed worlds
+Expected site address: https://therealschal.github.io/nexus-living-universe/
 
-1. **Earth** — one large futuristic megacity for the initial scope.
-2. **Moon** — a connected destination with lunar settlements and infrastructure.
-3. **Mars** — a connected destination with its own settlements and infrastructure.
+The game loads Three.js from jsDelivr, so the browser needs an internet connection.
 
-The initial prototype does not attempt to generate all three worlds at once. It establishes the browser client, controls, camera, and a small playable city slice first.
+## Current prototype
+
+- Small 3D futuristic city test zone.
+- Walkable player character with simple building collision.
+- First-person and third-person camera toggle.
+- Virtual touch joystick.
+- Touch jump and interaction buttons.
+- Touch-drag camera look, plus keyboard and mouse controls.
+- A simple city beacon objective.
+- Lightweight geometry and no real-time shadows to help lower-powered devices.
 
 ## Controls
 
 ### Touch
-- On-screen virtual joystick: move.
-- Jump button: jump.
-- Interact button: context interaction.
+- Virtual joystick: move.
+- Drag on the open game area: look around.
+- Jump: jump.
+- Interact: activate the blue city beacon when nearby.
 - Camera button: switch first-person / third-person.
-- Touch controls are part of the baseline interface, not a later optional feature.
 
-### Keyboard
+### Keyboard and mouse
 - `WASD` / arrow keys: move.
+- `Shift`: sprint.
 - `Space`: jump.
-- `E`: interact.
+- `E`: interact with the beacon.
 - `C`: switch camera.
-- Mouse drag: rotate the camera in third-person.
+- Drag with the mouse on the game view: look around.
 
-## Development milestones
+## Confirmed direction
 
-### Milestone 0 — Browser foundation (current)
-- Responsive browser page and rendering setup.
-- A small 3D city test scene.
-- Basic player movement and collision boundaries.
-- First-person / third-person camera toggle.
-- Touch joystick and touch action buttons.
-- Keyboard controls and simple interaction feedback.
+- Browser-first, with mobile touch controls as a core requirement.
+- Singleplayer first; multiplayer later with a real server-side backend.
+- Switchable first-person and third-person camera.
+- Hybrid connected world structure with streaming/loading boundaries where needed for performance.
+- Earth, Moon, and Mars as the initial universe destinations.
+- One large futuristic megacity on Earth as the first major environment.
+- Performance-aware design for lower-powered iPads and other devices.
 
-### Milestone 1 — Playable city slice
-- Better city layout and navigation landmarks.
-- Buildings with simple interiors or accessible interaction points.
-- Save/load of basic local player state.
-- Performance settings and device testing.
+## Roadmap
 
-### Milestone 2 — Living simulation
-- NPC schedules and jobs.
-- Background simulation for off-screen activity.
-- Shops, services, and an initial economy.
-
-### Milestone 3 — Ships and space travel
-- Walkable ship interiors and functional boarding.
-- Spaceport and travel flow between destinations.
-- Connected Earth, Moon, Mars, and orbital locations.
-
-### Milestone 4 — Universe systems
-- Cargo routes, missions, events, companies, and progression.
-- More settlements, vehicles, and simulation depth.
-
-### Milestone 5 — Multiplayer foundation
-- Server-authoritative sessions, synchronization, persistence, and moderation/safety systems.
-- Multiplayer is not claimed to work until a backend is implemented and tested.
+1. **Playable foundation:** movement, camera, touch controls, collision, first city objective.
+2. **City slice:** recognizable districts, buildings, interiors, save/load, graphics settings.
+3. **Living world:** NPC schedules, jobs, shops, and a basic economy.
+4. **Ships and space travel:** walkable ship interiors, boarding, stations, and planet travel.
+5. **Universe simulation:** cargo routes, events, companies, missions, and progression.
+6. **Multiplayer:** server-authoritative sessions, synchronization, and persistence.
 
 ## Technical direction
 
 - HTML, CSS, and JavaScript.
-- Three.js for browser 3D rendering (loaded as an ES module).
-- Static hosting can serve the client; it does **not** by itself provide multiplayer servers.
-- Keep systems modular so world streaming, NPC simulation, and networking can be introduced without rewriting the controls.
+- Three.js browser 3D rendering.
+- GitHub Pages for static client hosting.
+- A separate backend will be required for real multiplayer; GitHub Pages alone cannot host authoritative multiplayer sessions.
 
-## Repository layout
+## Run locally
 
-```
-index.html
-src/
-  main.js
-  style.css
-```
-
-## Running locally
-
-Because the client uses JavaScript modules, serve the repository through a local HTTP server rather than opening `index.html` as a `file://` URL.
-
-For example, with Python installed:
+Serve the repository over HTTP because the game uses JavaScript modules:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+Open http://localhost:8000.
 
 ## Quality rules
 
-- Do not call a feature complete until it has been tested.
-- Keep touch controls usable and visible on small screens.
-- Avoid expensive real-time effects on low graphics settings.
-- Prefer small playable milestones over promises of a huge unfinished universe.
+- Do not claim features are complete until tested.
+- Keep touch controls usable on small screens.
+- Avoid expensive effects on low graphics settings.
+- Build small playable milestones rather than promising a huge unfinished universe.
 - Document known limitations honestly.

@@ -21,6 +21,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Touch jump and interaction buttons.
 - Touch-drag camera look, plus keyboard and mouse controls.
 - A simple city beacon objective.
+- Automatic local progress saving and restore on the same browser/device (player position and camera mode).
 - Walk-in City Services building with a reception lobby and a connected Transit Office annex, both with interior consoles and wall collision.
 - Lightweight geometry and no real-time shadows to help lower-powered devices.
 

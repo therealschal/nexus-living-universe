@@ -163,6 +163,24 @@ let draggingPointer = null;
 let lastPointer = { x: 0, y: 0 };
 let toastUntil = 0;
 let hasVisitedBeacon = false;
+let activeGamepadIndex = null;
+let previousGamepadButtons = [];
+
+function gamepadButtonPressed(gamepad, index) {
+  const pressed = Boolean(gamepad.buttons[index]?.pressed);
+  const wasPressed = Boolean(previousGamepadButtons[index]);
+  previousGamepadButtons[index] = pressed;
+  return pressed && !wasPressed;
+}
+
+function readGamepad() {
+  if (!navigator.getGamepads) return null;
+  const pads = navigator.getGamepads();
+  for (let i = 0; i < pads.length; i += 1) {
+    if (pads[i]?.connected) return pads[i];
+  }
+  return null;
+}
 
 function showToast(message) {
   toast.textContent = message;
@@ -300,14 +318,49 @@ function animate(now) {
   const dt = Math.min((now - previousTime) / 1000, 0.04);
   previousTime = now;
 
+  const gamepad = readGamepad();
+  let padForward = 0;
+  let padStrafe = 0;
+  let padSprint = false;
+
+  if (gamepad) {
+    if (activeGamepadIndex !== gamepad.index) {
+      activeGamepadIndex = gamepad.index;
+      previousGamepadButtons = [];
+      showToast("Controller connected");
+    }
+    const deadzone = (value) => Math.abs(value) < 0.18 ? 0 : Math.sign(value) * (Math.abs(value) - 0.18) / 0.82;
+    padStrafe = deadzone(gamepad.axes[0] || 0);
+    padForward = -deadzone(gamepad.axes[1] || 0);
+
+    // Standard Xbox / PlayStation layout: A/Cross jump, X/Square interact,
+    // Y/Triangle camera, and left bumper sprint.
+    if (gamepadButtonPressed(gamepad, 0)) jump();
+    if (gamepadButtonPressed(gamepad, 2)) interact();
+    if (gamepadButtonPressed(gamepad, 3)) setCameraMode();
+    padSprint = Boolean(gamepad.buttons[4]?.pressed);
+
+    // Right stick controls camera look.
+    yaw -= deadzone(gamepad.axes[2] || 0) * dt * 2.4;
+    pitch = THREE.MathUtils.clamp(
+      pitch - deadzone(gamepad.axes[3] || 0) * dt * 1.8,
+      -1.0,
+      0.72
+    );
+  } else if (activeGamepadIndex !== null) {
+    activeGamepadIndex = null;
+    previousGamepadButtons = [];
+    showToast("Controller disconnected");
+  }
+
   const forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0)
-    - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - joyVector.y;
+    - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - joyVector.y + padForward;
   const strafe = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0)
-    - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + joyVector.x;
+    - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + joyVector.x + padStrafe;
   moveInput.set(strafe, forward);
   if (moveInput.lengthSq() > 1) moveInput.normalize();
 
-  const speed = keys.has("ShiftLeft") || keys.has("ShiftRight") ? 8.5 : 6.1;
+  const speed = keys.has("ShiftLeft") || keys.has("ShiftRight") || padSprint ? 8.5 : 6.1;
   const dx = (Math.cos(yaw) * moveInput.x + Math.sin(yaw) * moveInput.y) * speed * dt;
   const dz = (Math.sin(yaw) * moveInput.x - Math.cos(yaw) * moveInput.y) * speed * dt;
   if (!isBlocked(player.position.x + dx, player.position.z)) player.position.x += dx;

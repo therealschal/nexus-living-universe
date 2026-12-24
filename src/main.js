@@ -86,7 +86,7 @@ function addBuilding(x, z, width, depth, height, index) {
 let buildingIndex = 0;
 for (let gx = -6; gx <= 6; gx++) {
   for (let gz = -6; gz <= 6; gz++) {
-    if (Math.abs(gx) <= 1 || Math.abs(gz) <= 1) continue;
+    if ((Math.abs(gx) <= 1 || Math.abs(gz) <= 1) || (gx === 2 && gz === 2)) continue;
     const seed = Math.abs(gx * 19 + gz * 13);
     const height = 8 + (seed % 7) * 2.4;
     const width = 4.1 + (seed % 3) * 0.35;
@@ -94,7 +94,53 @@ for (let gx = -6; gx <= 6; gx++) {
   }
 }
 
-// A small public plaza and an interactable city information beacon.
+// First walk-in interior: a compact city-services reception building.
+const serviceFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(9, 0.22, 9),
+  new THREE.MeshStandardMaterial({ color: 0x263e52, roughness: 0.9 })
+);
+serviceFloor.position.set(18, 0.02, 18);
+scene.add(serviceFloor);
+
+const serviceWall = new THREE.MeshStandardMaterial({ color: 0x34536b, roughness: 0.82 });
+const serviceTrim = new THREE.MeshStandardMaterial({ color: 0x1b2c40, metalness: 0.25, roughness: 0.55 });
+const serviceGlow = new THREE.MeshStandardMaterial({
+  color: 0x56dcff, emissive: 0x167b9d, emissiveIntensity: 1.25
+});
+const wallHeight = 4.6;
+const wallY = wallHeight / 2;
+const wallThickness = 0.38;
+
+// West wall is split to leave a wide, walk-through entrance.
+box(wallThickness, wallHeight, 2.4, serviceWall, 13.5, wallY, 15.0);
+box(wallThickness, wallHeight, 2.4, serviceWall, 13.5, wallY, 21.0);
+box(9, wallHeight, wallThickness, serviceWall, 18, wallY, 13.5);
+box(9, wallHeight, wallThickness, serviceWall, 18, wallY, 22.5);
+box(wallThickness, wallHeight, 9, serviceWall, 22.5, wallY, 18);
+
+// Wall collision is segmented around the open doorway.
+colliders.push(
+  { x: 13.5, z: 15.0, halfW: 0.48, halfD: 1.35 },
+  { x: 13.5, z: 21.0, halfW: 0.48, halfD: 1.35 },
+  { x: 18, z: 13.5, halfW: 4.55, halfD: 0.48 },
+  { x: 18, z: 22.5, halfW: 4.55, halfD: 0.48 },
+  { x: 22.5, z: 18, halfW: 0.48, halfD: 4.55 }
+);
+
+// Entrance frame and a small illuminated sign.
+box(0.18, 3.0, 0.18, serviceTrim, 13.5, 1.5, 16.15);
+box(0.18, 3.0, 0.18, serviceTrim, 13.5, 1.5, 19.85);
+box(0.18, 0.18, 3.9, serviceGlow, 13.5, 3.05, 18);
+box(0.16, 1.05, 3.1, serviceGlow, 12.95, 2.7, 18);
+
+// Reception console, placed well inside the room.
+box(1.7, 0.85, 0.8, serviceTrim, 18.9, 0.53, 18);
+box(1.35, 0.08, 0.58, serviceGlow, 18.9, 1.0, 18);
+box(0.08, 0.48, 0.08, serviceGlow, 18.35, 1.28, 18);
+const serviceLight = new THREE.PointLight(0x43cfff, 5, 10, 2);
+serviceLight.position.set(18.9, 2.2, 18);
+scene.add(serviceLight);
+\n// A small public plaza and an interactable city information beacon.
 const plaza = new THREE.Mesh(
   new THREE.CylinderGeometry(4.2, 4.2, 0.22, 20),
   new THREE.MeshStandardMaterial({ color: 0x2a526c, emissive: 0x092234 })
@@ -162,7 +208,7 @@ let joyVector = { x: 0, y: 0 };
 let draggingPointer = null;
 let lastPointer = { x: 0, y: 0 };
 let toastUntil = 0;
-let hasVisitedBeacon = false;
+let hasVisitedBeacon = false;\nlet hasVisitedServices = false;
 let activeGamepadIndex = null;
 let previousGamepadButtons = [];
 
@@ -222,14 +268,23 @@ document.addEventListener("keyup", (event) => keys.delete(event.code));
 window.addEventListener("blur", () => keys.clear());
 
 function interact() {
-  const beaconPosition = new THREE.Vector3(0, 0, -17);
-  if (player.position.distanceTo(beaconPosition) < 6.5) {
+  const serviceDistance = Math.hypot(player.position.x - 18.9, player.position.z - 18);
+  if (serviceDistance < 3.2) {
+    hasVisitedServices = true;
+    objectiveText.textContent = "City Services visited";
+    statusText.textContent = "Reception console accessed";
+    showToast("Welcome to NEXUS City Services.");
+    return;
+  }
+
+  const beaconDistance = Math.hypot(player.position.x, player.position.z + 17);
+  if (beaconDistance < 6.5) {
     hasVisitedBeacon = true;
     objectiveText.textContent = "Beacon activated";
     statusText.textContent = "First city objective completed";
     showToast("City beacon activated. Nice exploration!");
   } else {
-    showToast("Move closer to the blue city beacon to interact.");
+    showToast("Explore the city: find the blue beacon or the City Services entrance.");
   }
 }
 $("#interactButton").addEventListener("click", interact);

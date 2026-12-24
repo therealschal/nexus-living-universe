@@ -8,6 +8,11 @@ const statusText = $("#statusText");
 const positionReadout = $("#positionReadout");
 const cameraButton = $("#cameraButton");
 const crosshair = $("#crosshair");
+const terminalPanel = $("#terminalPanel");
+const terminalTitle = $("#terminalTitle");
+const terminalDescription = $("#terminalDescription");
+const terminalContent = $("#terminalContent");
+const terminalClose = $("#terminalClose");
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x07111f);
@@ -353,25 +358,67 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("keyup", (event) => keys.delete(event.code));
 window.addEventListener("blur", () => keys.clear());
 
+function openTerminal(kind) {
+  const isTransit = kind === "transit";
+  terminalTitle.textContent = isTransit ? "TRANSIT OFFICE" : "CITY SERVICES";
+  terminalDescription.textContent = isTransit
+    ? "Local transport directory for the Earth megacity. These are prototype destinations; vehicles and live route schedules are not implemented yet."
+    : "Welcome to the city administration network. This reception is an early prototype of the services residents will be able to access.";
+  const entries = isTransit
+    ? [
+        ["Central Plaza", "Public information beacon and main meeting point.", "CITY · ACTIVE"],
+        ["City Services", "Administration reception and resident support.", "CITY · ACTIVE"],
+        ["Orbital Terminal", "Future connection to the spaceport and orbital traffic.", "PLANNED"]
+      ]
+    : [
+        ["Resident Information", "A future profile for your city identity and local permissions.", "IN DEVELOPMENT"],
+        ["City Support", "A future place to report infrastructure and service problems.", "IN DEVELOPMENT"],
+        ["Public Directory", "Find public buildings and important city locations.", "PROTOTYPE"]
+      ];
+  terminalContent.replaceChildren();
+  for (const [name, detail, state] of entries) {
+    const row = document.createElement("div");
+    row.className = "terminal-entry";
+    const copy = document.createElement("div");
+    const heading = document.createElement("strong");
+    heading.textContent = name;
+    const description = document.createElement("span");
+    description.textContent = detail;
+    const badge = document.createElement("em");
+    badge.textContent = state;
+    copy.append(heading, description);
+    row.append(copy, badge);
+    terminalContent.append(row);
+  }
+  terminalPanel.hidden = false;
+  terminalClose.focus();
+}
+function closeTerminal() { terminalPanel.hidden = true; }
+terminalClose.addEventListener("click", closeTerminal);
+terminalPanel.addEventListener("click", (event) => {
+  if (event.target === terminalPanel) closeTerminal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.code === "Escape" && !terminalPanel.hidden) closeTerminal();
+});
+
 function interact() {
   const serviceDistance = Math.hypot(player.position.x - 18.9, player.position.z - 18);
   if (serviceDistance < 3.2) {
     hasVisitedServices = true;
     objectiveText.textContent = "City Services visited";
-    statusText.textContent = "Reception console accessed";
-    showToast("Welcome to NEXUS City Services.");
+    statusText.textContent = "Reception terminal opened";
+    openTerminal("services");
     return;
   }
-
   const transitDistance = Math.hypot(player.position.x - 29.2, player.position.z - 18);
   if (transitDistance < 3.2) {
     hasVisitedTransitDesk = true;
     objectiveText.textContent = "Transit desk visited";
-    statusText.textContent = "Transit information accessed";
-    showToast("Transit Office: routes and city connections will appear here.");
+    statusText.textContent = "Transit directory opened";
+    openTerminal("transit");
     return;
   }
-
   const beaconDistance = Math.hypot(player.position.x, player.position.z + 17);
   if (beaconDistance < 6.5) {
     hasVisitedBeacon = true;

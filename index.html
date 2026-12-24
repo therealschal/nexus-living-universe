@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="NEXUS: Living Universe — a browser-based sci-fi world prototype.">
+  <title>NEXUS: Living Universe</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game" aria-label="NEXUS game">
+    <div id="viewport"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><span>NEXUS <small>LIVING UNIVERSE</small></span></div>
+      <div class="world-status"><span class="status-dot"></span> EARTH · CITY TEST ZONE</div>
+      <button id="cameraButton" class="top-button" type="button">FIRST PERSON</button>
+    </header>
+    <section class="hud">
+      <div class="hud-card"><span class="eyebrow">LOCATION</span><strong>Earth / Megacity</strong><span id="positionReadout">Sector 01 · 0, 0</span></div>
+      <div class="hud-card objective"><span class="eyebrow">PROTOTYPE OBJECTIVE</span><strong id="objectiveText">Explore the city test zone</strong><span id="statusText">Touch, keyboard and mouse controls ready</span></div>
+    </section>
+    <div id="crosshair" aria-hidden="true"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <section class="touch-ui" aria-label="Touch controls">
+      <div id="joystick" class="joystick" aria-label="Movement joystick">
+        <div class="joy-ring"></div><div id="joyKnob" class="joy-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button id="interactButton" class="action-button" type="button">INTERACT</button>
+        <button id="jumpButton" class="action-button primary" type="button">JUMP</button>
+      </div>
+    </section>
+    <footer class="helpbar">
+      <span>WASD MOVE</span><span>SPACE JUMP</span><span>E INTERACT</span><span>C CAMERA</span>
+      <span class="prototype-tag">EARLY PROTOTYPE</span>
+    </footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

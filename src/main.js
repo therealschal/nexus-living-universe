@@ -327,7 +327,8 @@ function animate(now) {
     if (activeGamepadIndex !== gamepad.index) {
       activeGamepadIndex = gamepad.index;
       previousGamepadButtons = [];
-      showToast("Controller connected");
+      showToast("Xbox controller connected");
+      statusText.textContent = "Xbox controller ready · A jump · X interact · Y camera";
     }
     const deadzone = (value) => Math.abs(value) < 0.18 ? 0 : Math.sign(value) * (Math.abs(value) - 0.18) / 0.82;
     padStrafe = deadzone(gamepad.axes[0] || 0);
@@ -351,6 +352,7 @@ function animate(now) {
     activeGamepadIndex = null;
     previousGamepadButtons = [];
     showToast("Controller disconnected");
+    statusText.textContent = "Controller disconnected · Touch and keyboard still available";
   }
 
   const forward = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0)

@@ -21,7 +21,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Touch jump and interaction buttons.
 - Touch-drag camera look, plus keyboard and mouse controls.
 - A simple city beacon objective.
-- First walk-in City Services building with an open entrance, interior reception console, and wall collision.
+- Walk-in City Services building with a reception lobby and a connected Transit Office annex, both with interior consoles and wall collision.
 - Lightweight geometry and no real-time shadows to help lower-powered devices.
 
 ## Controls
@@ -30,14 +30,14 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Virtual joystick: move.
 - Drag on the open game area: look around.
 - Jump: jump.
-- Interact: use the City Services reception console or activate the blue city beacon when nearby.
+- Interact: use either City Services console or activate the blue city beacon when nearby.
 - Camera button: switch first-person / third-person.
 
 ### Keyboard and mouse
 - `WASD` / arrow keys: move.
 - `Shift`: sprint.
 - `Space`: jump.
-- `E`: use the nearby City Services console or interact with the beacon.
+- `E`: use a nearby City Services / Transit Office console or interact with the beacon.
 - `C`: switch camera.
 - Drag with the mouse on the game view: look around.
 
@@ -46,7 +46,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Left stick: move.
 - Right stick: look around.
 - A: jump.
-- X: interact with the City Services console or the blue beacon.
+- X: interact with a City Services / Transit Office console or the blue beacon.
 - Y: switch first-person / third-person camera.
 - LB: sprint.
 

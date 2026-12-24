@@ -40,6 +40,17 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - `C`: switch camera.
 - Drag with the mouse on the game view: look around.
 
+### Game controller
+Connect a controller before or during play. The standard Xbox / PlayStation layout is supported:
+- Left stick: move.
+- Right stick: look around.
+- A / Cross: jump.
+- X / Square: interact with the blue beacon.
+- Y / Triangle: switch first-person / third-person camera.
+- LB / L1: sprint.
+
+The controller is detected automatically while the game is running. Button prompts may vary on third-party controllers.
+
 ## Confirmed direction
 
 - Browser-first, with mobile touch controls as a core requirement.

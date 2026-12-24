@@ -250,6 +250,53 @@ let hasVisitedServices = false;
 let hasVisitedTransitDesk = false;
 let activeGamepadIndex = null;
 let previousGamepadButtons = [];
+let lastSaveAt = 0;
+
+const SAVE_KEY = "nexus-living-universe-save-v1";
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const save = JSON.parse(raw);
+    if (save.version !== 1) return;
+    const x = Number(save.x);
+    const z = Number(save.z);
+    const savedYaw = Number(save.yaw);
+    const savedPitch = Number(save.pitch);
+    if (![x, z, savedYaw, savedPitch].every(Number.isFinite)) return;
+    if (Math.abs(x) > 100 || Math.abs(z) > 100 || isBlocked(x, z)) return;
+    player.position.set(x, 0, z);
+    yaw = savedYaw;
+    pitch = THREE.MathUtils.clamp(savedPitch, -1, 0.72);
+    if (save.thirdPerson === true) {
+      thirdPerson = true;
+      player.visible = true;
+      cameraButton.textContent = "THIRD PERSON";
+      crosshair.style.opacity = "0";
+    }
+    showToast("Saved progress restored.");
+  } catch (error) {
+    console.warn("NEXUS save could not be loaded:", error);
+  }
+}
+function saveProgress() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      version: 1,
+      x: player.position.x,
+      z: player.position.z,
+      yaw,
+      pitch,
+      thirdPerson
+    }));
+    statusText.textContent = "Progress saved on this device";
+  } catch (error) {
+    statusText.textContent = "Local save unavailable in this browser";
+    console.warn("NEXUS save could not be written:", error);
+  }
+}
+loadProgress();
+window.addEventListener("pagehide", saveProgress);
 
 function gamepadButtonPressed(gamepad, index) {
   const pressed = Boolean(gamepad.buttons[index]?.pressed);
@@ -420,6 +467,10 @@ function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min((now - previousTime) / 1000, 0.04);
   previousTime = now;
+  if (now - lastSaveAt >= 5000) {
+    saveProgress();
+    lastSaveAt = now;
+  }
 
   const gamepad = readGamepad();
   let padForward = 0;

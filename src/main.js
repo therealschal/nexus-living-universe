@@ -549,7 +549,7 @@ renderer.domElement.addEventListener("pointermove", (event) => {
   if (event.pointerId !== draggingPointer) return;
   const dx = event.clientX - lastPointer.x;
   const dy = event.clientY - lastPointer.y;
-  yaw -= dx * (event.pointerType === "touch" ? 0.006 : 0.004);
+  yaw += dx * (event.pointerType === "touch" ? 0.006 : 0.004);
   pitch = THREE.MathUtils.clamp(pitch - dy * 0.004, -1.0, 0.72);
   lastPointer = { x: event.clientX, y: event.clientY };
 });
@@ -609,7 +609,7 @@ function animate(now) {
     padSprint = Boolean(gamepad.buttons[4]?.pressed);
 
     // Right stick controls camera look.
-    yaw -= deadzone(gamepad.axes[2] || 0) * dt * 2.4;
+    yaw += deadzone(gamepad.axes[2] || 0) * dt * 2.4;
     pitch = THREE.MathUtils.clamp(
       pitch - deadzone(gamepad.axes[3] || 0) * dt * 1.8,
       -1.0,

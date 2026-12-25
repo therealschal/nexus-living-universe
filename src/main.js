@@ -221,26 +221,75 @@ for (let i = -8; i <= 8; i += 2) {
 }
 
 const player = new THREE.Group();
-const suitMat = new THREE.MeshStandardMaterial({ color: 0x5bc7e8, roughness: 0.55 });
-const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.78, 3, 6), suitMat);
-body.position.y = 0.95;
-player.add(body);
-const visor = new THREE.Mesh(
-  new THREE.SphereGeometry(0.24, 10, 8),
-  new THREE.MeshStandardMaterial({ color: 0x102c45, metalness: 0.5, roughness: 0.3 })
+const suitMat = new THREE.MeshStandardMaterial({ color: 0x5bc7e8, roughness: 0.62 });
+const darkSuitMat = new THREE.MeshStandardMaterial({ color: 0x243b50, roughness: 0.72 });
+const jointMat = new THREE.MeshStandardMaterial({ color: 0x35546a, roughness: 0.7 });
+const visorMat = new THREE.MeshStandardMaterial({
+  color: 0x102c45, metalness: 0.48, roughness: 0.28
+});
+const accentMat = new THREE.MeshStandardMaterial({
+  color: 0x8beaff, emissive: 0x17627b, emissiveIntensity: 0.65
+});
+
+function addSuitPart(parent, geometry, material, x, y, z) {
+  const part = new THREE.Mesh(geometry, material);
+  part.position.set(x, y, z);
+  parent.add(part);
+  return part;
+}
+
+// Humanoid astronaut proportions: separate torso, head, arms, hands, legs and boots.
+addSuitPart(player, new THREE.CapsuleGeometry(0.29, 0.48, 4, 8), suitMat, 0, 1.12, 0);
+addSuitPart(player, new THREE.BoxGeometry(0.43, 0.24, 0.3), darkSuitMat, 0, 0.78, 0);
+addSuitPart(player, new THREE.CylinderGeometry(0.105, 0.12, 0.16, 8), jointMat, 0, 1.49, 0);
+
+const head = new THREE.Group();
+head.position.set(0, 1.72, 0);
+player.add(head);
+addSuitPart(head, new THREE.SphereGeometry(0.235, 12, 10), suitMat, 0, 0, 0);
+const faceplate = addSuitPart(
+  head,
+  new THREE.SphereGeometry(0.177, 12, 8),
+  visorMat,
+  0, 0.015, -0.145
 );
-visor.scale.set(1.15, 0.65, 0.55);
-visor.position.set(0, 1.57, -0.27);
-player.add(visor);
-const backpack = new THREE.Mesh(
-  new THREE.BoxGeometry(0.42, 0.56, 0.22),
-  new THREE.MeshStandardMaterial({ color: 0x243b50, metalness: 0.3 })
+faceplate.scale.set(1.0, 0.78, 0.42);
+addSuitPart(head, new THREE.BoxGeometry(0.32, 0.055, 0.07), accentMat, 0, -0.13, -0.18);
+
+const backpack = addSuitPart(
+  player, new THREE.BoxGeometry(0.42, 0.58, 0.24), darkSuitMat, 0, 1.08, 0.31
 );
-backpack.position.set(0, 1.05, 0.32);
-player.add(backpack);
+addSuitPart(player, new THREE.BoxGeometry(0.28, 0.12, 0.08), accentMat, 0, 1.27, 0.45);
+
+const armPivots = [];
+for (const side of [-1, 1]) {
+  const arm = new THREE.Group();
+  arm.position.set(side * 0.36, 1.36, 0);
+  player.add(arm);
+  addSuitPart(arm, new THREE.SphereGeometry(0.16, 8, 6), jointMat, 0, 0, 0);
+  addSuitPart(arm, new THREE.CapsuleGeometry(0.125, 0.34, 3, 6), suitMat, 0, -0.25, 0);
+  addSuitPart(arm, new THREE.SphereGeometry(0.115, 8, 6), jointMat, 0, -0.49, 0);
+  addSuitPart(arm, new THREE.CapsuleGeometry(0.105, 0.27, 3, 6), suitMat, 0, -0.68, 0);
+  addSuitPart(arm, new THREE.SphereGeometry(0.105, 8, 6), darkSuitMat, 0, -0.89, -0.015);
+  addSuitPart(arm, new THREE.BoxGeometry(0.16, 0.09, 0.12), accentMat, 0, -0.22, -0.105);
+  armPivots.push(arm);
+}
+
+const legPivots = [];
+for (const side of [-1, 1]) {
+  const leg = new THREE.Group();
+  leg.position.set(side * 0.14, 0.75, 0);
+  player.add(leg);
+  addSuitPart(leg, new THREE.CapsuleGeometry(0.145, 0.35, 3, 6), suitMat, 0, -0.22, 0);
+  addSuitPart(leg, new THREE.SphereGeometry(0.125, 8, 6), jointMat, 0, -0.46, 0);
+  addSuitPart(leg, new THREE.CapsuleGeometry(0.12, 0.31, 3, 6), suitMat, 0, -0.65, 0);
+  addSuitPart(leg, new THREE.BoxGeometry(0.25, 0.16, 0.38), darkSuitMat, 0, -0.91, -0.055);
+  addSuitPart(leg, new THREE.BoxGeometry(0.17, 0.045, 0.07), accentMat, 0, -0.88, -0.245);
+  legPivots.push(leg);
+}
+
 player.position.set(0, 0, 5);
 scene.add(player);
-
 const keys = new Set();
 const moveInput = new THREE.Vector2();
 let yaw = 0;
@@ -643,6 +692,14 @@ function animate(now) {
     verticalVelocity = 0;
     grounded = true;
   }
+
+  const moving = moveInput.lengthSq() > 0.025 && grounded;
+  const walkCycle = moving ? Math.sin(now * (padSprint || keys.has("ShiftLeft") || keys.has("ShiftRight") ? 0.014 : 0.010)) : 0;
+  armPivots[0].rotation.x = walkCycle * 0.48;
+  armPivots[1].rotation.x = -walkCycle * 0.48;
+  legPivots[0].rotation.x = -walkCycle * 0.52;
+  legPivots[1].rotation.x = walkCycle * 0.52;
+  player.rotation.y = yaw;
 
   updateCamera();
   if (!mapPanel.hidden) drawCityMap();

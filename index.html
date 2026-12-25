@@ -21,11 +21,17 @@
     <header class="topbar">
       <div class="brand"><span class="brand-mark">N</span><span>NEXUS <small>LIVING UNIVERSE</small></span></div>
       <div class="world-status"><span class="status-dot"></span> EARTH · CITY TEST ZONE</div>
+      <button id="mapButton" class="top-button" type="button" aria-expanded="false" aria-controls="mapPanel">MAP</button>
       <button id="cameraButton" class="top-button" type="button">FIRST PERSON</button>
     </header>
     <section class="hud">
       <div class="hud-card"><span class="eyebrow">LOCATION</span><strong>Earth / Megacity</strong><span id="positionReadout">Sector 01 · 0, 0</span></div>
       <div class="hud-card objective"><span class="eyebrow">PROTOTYPE OBJECTIVE</span><strong id="objectiveText">Explore the city test zone</strong><span id="statusText">Touch, keyboard and mouse controls ready</span></div>
+    </section>
+    <section id="mapPanel" class="map-panel" aria-label="City map" hidden>
+      <div class="map-heading"><strong>CITY MAP</strong><span>NORTH ↑</span></div>
+      <canvas id="cityMap" width="220" height="220" aria-label="Map showing the plaza, city services, transit office and your position"></canvas>
+      <div class="map-legend"><span><i class="map-dot player-dot"></i>You</span><span><i class="map-dot beacon-dot"></i>Beacon</span><span><i class="map-dot service-dot"></i>Services</span></div>
     </section>
     <div id="crosshair" aria-hidden="true"></div>
     <div id="toast" role="status" aria-live="polite"></div>

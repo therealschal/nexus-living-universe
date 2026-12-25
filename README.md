@@ -21,6 +21,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Touch jump and interaction buttons.
 - Touch-drag camera look, plus keyboard and mouse controls.
 - A simple city beacon objective.
+- Toggleable live city map showing the main avenues, nearby city blocks, the beacon, both service buildings, and the player's heading and position.
 - Automatic local progress saving and restore on the same browser/device (player position and camera mode).
 - Walk-in City Services building with a reception lobby and a connected Transit Office annex, both with interior consoles and wall collision.
 - Lightweight geometry and no real-time shadows to help lower-powered devices.
@@ -32,6 +33,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - Drag on the open game area: look around.
 - Jump: jump.
 - Interact: use either City Services console or activate the blue city beacon when nearby.
+- Map button: open or close the live city map.
 - Camera button: switch first-person / third-person.
 
 ### Keyboard and mouse
@@ -40,6 +42,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 - `Space`: jump.
 - `E`: use a nearby City Services / Transit Office console or interact with the beacon.
 - `C`: switch camera.
+- `M`: open or close the city map.
 - Drag with the mouse on the game view: look around.
 
 ### Game controller

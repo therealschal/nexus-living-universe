@@ -30,7 +30,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 
 ### Touch
 - Virtual joystick: move.
-- Drag on the open game area: look around.
+- Drag on the open game area: look around (swipe right to look right; swipe left to look left).
 - Jump: jump.
 - Interact: use either City Services console or activate the blue city beacon when nearby.
 - Map button: open or close the live city map.
@@ -48,7 +48,7 @@ The game loads Three.js from jsDelivr, so the browser needs an internet connecti
 ### Game controller
 **Xbox is the primary controller target.** Connect an Xbox controller before or during play:
 - Left stick: move.
-- Right stick: look around.
+- Right stick: look around (push right to look right; push left to look left).
 - A: jump.
 - X: interact with a City Services / Transit Office console or the blue beacon.
 - Y: switch first-person / third-person camera.

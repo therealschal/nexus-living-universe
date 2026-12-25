@@ -8,6 +8,10 @@ const statusText = $("#statusText");
 const positionReadout = $("#positionReadout");
 const cameraButton = $("#cameraButton");
 const crosshair = $("#crosshair");
+const mapButton = $("#mapButton");
+const mapPanel = $("#mapPanel");
+const mapCanvas = $("#cityMap");
+const mapContext = mapCanvas.getContext("2d");
 const terminalPanel = $("#terminalPanel");
 const terminalTitle = $("#terminalTitle");
 const terminalDescription = $("#terminalDescription");
@@ -349,10 +353,72 @@ function setCameraMode() {
 }
 cameraButton.addEventListener("click", setCameraMode);
 
+function setMapOpen(open) {
+  mapPanel.hidden = !open;
+  mapButton.setAttribute("aria-expanded", String(open));
+  mapButton.textContent = open ? "CLOSE MAP" : "MAP";
+  if (open) drawCityMap();
+}
+function toggleMap() { setMapOpen(mapPanel.hidden); }
+mapButton.addEventListener("click", toggleMap);
+
+function drawCityMap() {
+  const ctx = mapContext;
+  const size = 220;
+  const center = size / 2;
+  const scale = 1.7;
+  const point = (x, z) => ({ x: center + x * scale, y: center + z * scale });
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#0b1c2b";
+  ctx.fillRect(0, 0, size, size);
+
+  // Simplified city blocks and the two main avenues.
+  for (let gx = -6; gx <= 6; gx += 1) {
+    for (let gz = -6; gz <= 6; gz += 1) {
+      if (Math.abs(gx) <= 1 || Math.abs(gz) <= 1 || ((gx === 2 || gx === 3) && gz === 2)) continue;
+      const p = point(gx * 9, gz * 9);
+      ctx.fillStyle = "#203b50";
+      ctx.fillRect(p.x - 3.5, p.y - 3.5, 7, 7);
+    }
+  }
+  ctx.fillStyle = "#304d63";
+  ctx.fillRect(0, center - 5, size, 10);
+  ctx.fillRect(center - 5, 0, 10, size);
+  ctx.strokeStyle = "rgba(112,174,205,.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(center, 0); ctx.lineTo(center, size);
+  ctx.moveTo(0, center); ctx.lineTo(size, center);
+  ctx.stroke();
+
+  const beaconPoint = point(0, -17);
+  ctx.fillStyle = "#59ddff";
+  ctx.beginPath(); ctx.arc(beaconPoint.x, beaconPoint.y, 5, 0, Math.PI * 2); ctx.fill();
+  const servicesPoint = point(18.9, 18);
+  const transitPoint = point(29.2, 18);
+  ctx.fillStyle = "#e9b86b";
+  ctx.fillRect(servicesPoint.x - 4, servicesPoint.y - 4, 8, 8);
+  ctx.fillStyle = "#b8a0ff";
+  ctx.fillRect(transitPoint.x - 4, transitPoint.y - 4, 8, 8);
+
+  const playerPoint = point(player.position.x, player.position.z);
+  ctx.save();
+  ctx.translate(playerPoint.x, playerPoint.y);
+  ctx.rotate(yaw);
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#0b1c2b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -8); ctx.lineTo(5.5, 6); ctx.lineTo(0, 3); ctx.lineTo(-5.5, 6);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
 document.addEventListener("keydown", (event) => {
   keys.add(event.code);
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) event.preventDefault();
   if (event.code === "KeyC" && !event.repeat) setCameraMode();
+  if (event.code === "KeyM" && !event.repeat) toggleMap();
   if (event.code === "KeyE" && !event.repeat) interact();
 });
 document.addEventListener("keyup", (event) => keys.delete(event.code));
@@ -579,6 +645,7 @@ function animate(now) {
   }
 
   updateCamera();
+  if (!mapPanel.hidden) drawCityMap();
   positionReadout.textContent = `Sector 01 · ${player.position.x.toFixed(0)}, ${player.position.z.toFixed(0)}`;
   if (hasVisitedBeacon && objectiveText.textContent !== "Beacon activated") {
     objectiveText.textContent = "Beacon activated";

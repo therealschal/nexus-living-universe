@@ -72,3 +72,19 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .terminal-entry em { flex:0 0 auto; color:#68d8f8; font-size:9px; font-style:normal; letter-spacing:.08em; }
 .terminal-footnote { margin:16px 0 0; color:#7894aa; font-size:9px; letter-spacing:.05em; }
 @media (max-width:520px) { .terminal-window { padding:17px; } .terminal-heading h2 { font-size:16px; } .terminal-entry { padding:11px; } }
+
+.map-panel { position:absolute; z-index:6; top:72px; right:16px; width:244px; padding:12px; border:1px solid rgba(102,216,255,.38); border-radius:12px; background:rgba(5,17,30,.94); box-shadow:0 12px 42px rgba(0,0,0,.38); backdrop-filter:blur(8px); }
+.map-panel[hidden] { display:none; }
+.map-heading { display:flex; justify-content:space-between; margin:0 2px 8px; color:#dff7ff; font-size:10px; letter-spacing:.12em; }
+.map-heading span { color:#82a8c2; }
+#cityMap { display:block; width:100%; height:auto; border:1px solid rgba(124,176,207,.2); border-radius:7px; background:#0b1c2b; }
+.map-legend { display:flex; flex-wrap:wrap; gap:10px; margin:9px 2px 0; color:#a9bfd3; font-size:9px; }
+.map-legend span { display:flex; align-items:center; gap:5px; }
+.map-dot { display:inline-block; width:7px; height:7px; border-radius:50%; }
+.player-dot { background:#fff; box-shadow:0 0 7px #fff; }
+.beacon-dot { background:#59ddff; }
+.service-dot { background:#e9b86b; }
+@media (pointer:coarse), (max-width:760px) {
+  .map-panel { top:64px; right:10px; width:min(220px,54vw); padding:9px; }
+  .map-legend { gap:7px; font-size:8px; }
+}

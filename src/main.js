@@ -699,7 +699,8 @@ function animate(now) {
   armPivots[1].rotation.x = -walkCycle * 0.48;
   legPivots[0].rotation.x = -walkCycle * 0.52;
   legPivots[1].rotation.x = walkCycle * 0.52;
-  player.rotation.y = yaw;
+  // The model's face points along local -Z, so its body yaw is the inverse of camera yaw.
+  player.rotation.y = -yaw;
 
   updateCamera();
   if (!mapPanel.hidden) drawCityMap();
